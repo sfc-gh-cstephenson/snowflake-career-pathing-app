@@ -1,5 +1,5 @@
 import streamlit as st
-from data.mock_reqs import get_skill_options, get_categories, LEVELS
+from data.mock_reqs import get_skill_options, get_categories, get_locations, LEVELS
 
 st.title(":material/quiz: Career Pathing Quiz")
 st.write("Answer a few questions so we can match you with the best open roles at Snowflake.")
@@ -50,6 +50,34 @@ work_style = st.segmented_control(
     label_visibility="collapsed",
 )
 
+preferred_locations = []
+if work_style in ("On-site", "Flexible"):
+    locs = get_locations()
+    if locs:
+        st.caption("📍 Where would you like to work?")
+        preferred_locations = st.multiselect(
+            "Preferred office locations",
+            options=locs,
+            default=[],
+            placeholder="Any location — leave blank to see all",
+            label_visibility="collapsed",
+        )
+
+st.subheader("6. Which best describes where you're coming from?")
+st.caption("This helps us match you more fairly — there are no wrong answers.")
+career_path = st.radio(
+    "Career path",
+    options=[
+        "Established in my field",
+        "Pivoting to something new",
+        "Returning from time away",
+        "Early in my journey",
+        "Self-taught or non-traditional background",
+    ],
+    index=0,
+    label_visibility="collapsed",
+)
+
 st.divider()
 
 if st.button("Submit Quiz", type="primary", use_container_width=True):
@@ -62,6 +90,8 @@ if st.button("Submit Quiz", type="primary", use_container_width=True):
             "categories": categories,
             "skills": skills,
             "work_style": work_style,
+            "preferred_locations": preferred_locations,
+            "career_path": career_path,
         }
         st.session_state.quiz_complete = True
         st.switch_page("pages/2_resume.py")

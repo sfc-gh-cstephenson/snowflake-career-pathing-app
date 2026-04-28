@@ -37,3 +37,12 @@ def get_categories():
 
 def get_teams():
     return sorted(get_open_reqs()["TEAM"].unique().tolist())
+
+
+def get_locations():
+    df = get_open_reqs()
+    locs = set()
+    for loc in df["LOCATION"]:
+        if loc and loc.strip() and loc.strip().lower() != "remote":
+            locs.add(loc.strip())
+    return sorted(locs)
