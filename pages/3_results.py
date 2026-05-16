@@ -19,19 +19,21 @@ results = compute_match_scores(
 top_n = results.head(5)
 
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("Top match score", f"{top_n.iloc[0]['MATCH_SCORE']}%")
-col2.metric("Roles analyzed", len(results))
-col3.metric("Resume keywords used", len(st.session_state.get("resume_keywords", set())))
-must_count = len(results[results["TIER"] == "Must Interview"])
-col4.metric("Must Interview", must_count)
+col1.metric("Top Match Score", f"{top_n.iloc[0]['MATCH_SCORE']}%")
+col2.metric("Roles Analyzed", len(results))
+col3.metric("Resume Keywords Used", len(st.session_state.get("resume_keywords", set())))
+strong_count = len(results[results["TIER"] == "Strong Match"])
+col4.metric("Strong Match", strong_count)
 
 st.caption("Scores reflect alignment between your quiz answers and role requirements — not your worth as a candidate. Non-traditional backgrounds, career breaks, and diverse experiences bring value that no algorithm can fully capture.")
+st.caption("The keyword identification and match percentage calculations shown here are for informational purposes only and do not reflect how Snowflake evaluates job applications submitted through careers.snowflake.com.")
 
 with st.expander("Match tier guide", expanded=False):
     for tier_name, meta in TIER_META.items():
         st.markdown(f"{meta['icon']} **{tier_name}** — {meta['description']}")
 
-st.subheader("Top 5 role matches")
+st.subheader("Top 5 Role Matches")
+st.info("These are your top 5 role matches based on your quiz and resume. You are not limited to these roles — explore all open positions and apply to any role at [careers.snowflake.com](https://careers.snowflake.com).")
 
 for i, row in top_n.iterrows():
     tier = row["TIER"]
@@ -98,15 +100,13 @@ st.divider()
 st.subheader("All roles")
 
 st.dataframe(
-    results[["TITLE", "TEAM", "LEVEL", "LOCATION", "REMOTE", "MATCH_SCORE", "TIER", "APPLY_URL"]],
+    results[["TITLE", "TEAM", "LEVEL", "LOCATION", "REMOTE", "APPLY_URL"]],
     column_config={
         "TITLE": st.column_config.TextColumn("Role"),
         "TEAM": st.column_config.TextColumn("Team"),
         "LEVEL": st.column_config.TextColumn("Level"),
         "LOCATION": st.column_config.TextColumn("Location"),
         "REMOTE": st.column_config.CheckboxColumn("Remote"),
-        "MATCH_SCORE": st.column_config.ProgressColumn("Match %", min_value=0, max_value=100),
-        "TIER": st.column_config.TextColumn("Tier"),
         "APPLY_URL": st.column_config.LinkColumn("Apply", display_text="Apply"),
     },
     hide_index=True,

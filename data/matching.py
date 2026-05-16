@@ -181,22 +181,22 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
 
 
 TIER_THRESHOLDS = {
-    "Must Interview": 70,
+    "Strong Match": 70,
     "Good Match": 45,
     "Emerging Fit": 0,
 }
 
 
 def get_match_tier(score: float) -> str:
-    if score >= TIER_THRESHOLDS["Must Interview"]:
-        return "Must Interview"
+    if score >= TIER_THRESHOLDS["Strong Match"]:
+        return "Strong Match"
     if score >= TIER_THRESHOLDS["Good Match"]:
         return "Good Match"
     return "Emerging Fit"
 
 
 TIER_META = {
-    "Must Interview": {
+    "Strong Match": {
         "icon": ":material/verified:",
         "color": "#11567F",
         "description": "Strong alignment across skills, interests, and experience. You bring a lot of what this role is looking for.",

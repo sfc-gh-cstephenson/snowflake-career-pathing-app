@@ -6,6 +6,12 @@ st.title(":material/upload_file: Upload Your Resume")
 st.write("Upload your resume to improve your match results. This step is **completely optional** and never required.")
 st.caption("Career gaps, non-traditional paths, and varied experiences are strengths \u2014 not gaps to explain. We match on skills and interests, not timeline.")
 
+st.markdown(
+    'By uploading my resume, I understand Snowflake will process my personal '
+    'information in accordance with its [Privacy Notice]'
+    '(https://www.snowflake.com/en/legal/privacy/privacy-policy/).'
+)
+
 uploaded_file = st.file_uploader(
     "Resume file",
     type=["pdf", "txt", "md"],
