@@ -219,11 +219,6 @@ def get_recommendations(row: dict, quiz_answers: dict, resume_keywords: set) -> 
     if not resume_keywords:
         recs.append("**Add your resume (optional):** A resume can surface additional strengths the quiz didn't capture. Non-traditional formats, career breaks, and varied experiences are welcome — substance matters more than a linear timeline.")
 
-    if row.get("REMOTE") and quiz_answers.get("work_style") != "Remote":
-        recs.append("**Consider remote flexibility:** This role supports remote work. Experience collaborating across distributed teams — in any context — is a plus.")
-    elif not row.get("REMOTE") and quiz_answers.get("work_style") == "Remote":
-        recs.append("**Explore location options:** This role is primarily on-site. If you're open to hybrid or relocation, mentioning that flexibility can help.")
-
     if not recs:
         recs.append("**You're a strong fit!** Tailor your application to highlight the projects, experiences, and perspectives that make you uniquely suited for this role.")
 
