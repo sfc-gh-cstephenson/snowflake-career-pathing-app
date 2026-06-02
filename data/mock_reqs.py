@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 from data.fetch_careers import fetch_jobs, process_jobs
 
-LEVELS = ["Entry", "Mid", "Senior", "Staff"]
+LEVELS = ["Intern", "Entry", "Mid", "Senior"]
 
 
 @st.cache_data(ttl=3600, show_spinner="Fetching open roles from careers.snowflake.com...")

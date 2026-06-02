@@ -22,11 +22,16 @@ col1, col2, col3, col4 = st.columns(4)
 col1.metric("Top Match Score", f"{top_n.iloc[0]['MATCH_SCORE']}%")
 col2.metric("Roles Analyzed", len(results))
 col3.metric("Resume Keywords Used", len(st.session_state.get("resume_keywords", set())))
-strong_count = len(results[results["TIER"] == "Strong Match"])
-col4.metric("Strong Match", strong_count)
+excellent_count = len(results[results["TIER"] == "Excellent Match"])
+col4.metric("Excellent Match", excellent_count)
 
-st.caption("Scores reflect alignment between your quiz answers and role requirements — not your worth as a candidate. Non-traditional backgrounds, career breaks, and diverse experiences bring value that no algorithm can fully capture.")
-st.caption("The keyword identification and match percentage calculations shown here are for informational purposes only and do not reflect how Snowflake evaluates job applications submitted through careers.snowflake.com.")
+st.caption(
+    "These scores reflect how closely your current interests, skills, and experience align with "
+    "role requirements. Match results do not guarantee an interview or job offer, and we understand "
+    "that algorithms cannot fully capture the diverse backgrounds and experiences of qualified candidates. "
+    "We always recommend applying directly to the roles you feel would be a good fit at "
+    "[careers.snowflake.com](https://careers.snowflake.com)."
+)
 
 with st.expander("Match tier guide", expanded=False):
     for tier_name, meta in TIER_META.items():
@@ -53,9 +58,8 @@ for i, row in top_n.iterrows():
 
             breakdown = {
                 "Skill fit": row["SKILL_FIT"],
-                "Interest fit": row["INTEREST_FIT"],
-                "Level fit": row["LEVEL_FIT"],
                 "Category fit": row["CATEGORY_FIT"],
+                "Level fit": row["LEVEL_FIT"],
                 "Resume fit": row["RESUME_FIT"],
             }
             bar_df = [{"Dimension": k, "Score": v} for k, v in breakdown.items()]
@@ -81,34 +85,4 @@ for i, row in top_n.iterrows():
             for rec in recs:
                 st.markdown(f"- {rec}")
 
-st.divider()
-st.subheader("Match distribution by category")
 
-cat_chart = (
-    alt.Chart(results)
-    .mark_bar()
-    .encode(
-        x=alt.X("MATCH_SCORE:Q", bin=alt.Bin(maxbins=10), title="Match score"),
-        y=alt.Y("count()", title="Number of roles"),
-        color=alt.Color("CATEGORY:N", legend=alt.Legend(title="Category")),
-    )
-    .properties(height=300)
-)
-st.altair_chart(cat_chart, use_container_width=True)
-
-st.divider()
-st.subheader("All roles")
-
-st.dataframe(
-    results[["TITLE", "TEAM", "LEVEL", "LOCATION", "REMOTE", "APPLY_URL"]],
-    column_config={
-        "TITLE": st.column_config.TextColumn("Role"),
-        "TEAM": st.column_config.TextColumn("Team"),
-        "LEVEL": st.column_config.TextColumn("Level"),
-        "LOCATION": st.column_config.TextColumn("Location"),
-        "REMOTE": st.column_config.CheckboxColumn("Remote"),
-        "APPLY_URL": st.column_config.LinkColumn("Apply", display_text="Apply"),
-    },
-    hide_index=True,
-    use_container_width=True,
-)

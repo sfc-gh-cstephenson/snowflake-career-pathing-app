@@ -30,24 +30,18 @@ TRANSFERABLE_SKILLS = {
 
 NON_TRADITIONAL_PATHS = {
     "Pivoting to something new",
-    "Returning from time away",
-    "Self-taught or non-traditional background",
 }
 
 LEVEL_PENALTY = {
     "Established in my field": 0.25,
     "Pivoting to something new": 0.10,
-    "Returning from time away": 0.08,
     "Early in my journey": 0.20,
-    "Self-taught or non-traditional background": 0.10,
 }
 
 BASE_SCORE = {
     "Established in my field": 0.05,
     "Pivoting to something new": 0.08,
-    "Returning from time away": 0.08,
     "Early in my journey": 0.07,
-    "Self-taught or non-traditional background": 0.08,
 }
 
 
@@ -84,9 +78,7 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
     results = []
     career_path = quiz_answers.get("career_path", "Established in my field")
     user_skills_raw = {s.strip().lower() for s in quiz_answers.get("skills", [])}
-    user_interests = {t.strip().lower() for t in quiz_answers.get("interests", [])}
     user_level = quiz_answers.get("level", "")
-    user_work_style = quiz_answers.get("work_style", "")
     user_categories = {c.lower() for c in quiz_answers.get("categories", [])}
 
     direct_skills, transferred_skills = expand_skills_with_transferable(user_skills_raw)
@@ -106,36 +98,13 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
             skill_score = (len(direct_overlap) + len(transferred_overlap) * 0.6) / max(len(req_skills), 1)
             skill_score = min(skill_score, 1.0)
 
-        interest_score = 0
-        if user_interests:
-            overlap = user_interests & req_tags
-            interest_score = len(overlap) / max(len(req_tags), 1)
-
-        level_map = {"entry": 0, "mid": 1, "senior": 2, "staff": 3}
+        level_map = {"intern": -1, "entry": 0, "mid": 1, "senior": 2, "staff": 3}
         level_score = 0
         if user_level:
             diff = abs(level_map.get(user_level.lower(), 1) - level_map.get(req_level, 1))
             level_score = max(0, 1 - diff * level_penalty)
 
         category_score = 1.0 if req_category in user_categories else 0.0
-
-        remote_score = 0
-        user_locations = {loc.lower() for loc in quiz_answers.get("preferred_locations", [])}
-        role_loc = row["LOCATION"].lower()
-        if user_work_style == "Remote":
-            remote_score = 1.0 if row["REMOTE"] else 0.0
-        elif user_work_style in ("On-site", "Flexible") and user_locations:
-            loc_match = any(ul in role_loc or role_loc in ul for ul in user_locations)
-            if loc_match:
-                remote_score = 1.0
-            elif row["REMOTE"] and user_work_style == "Flexible":
-                remote_score = 0.5
-            else:
-                remote_score = 0.0
-        elif user_work_style == "Flexible":
-            remote_score = 0.8
-        elif user_work_style == "On-site":
-            remote_score = 0.0 if row["REMOTE"] else 1.0
 
         resume_score = 0
         if resume_keywords:
@@ -145,11 +114,9 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
             resume_score = min(len(overlap) / 5, 1.0)
 
         total = (
-            skill_score * 0.30
-            + interest_score * 0.25
-            + level_score * 0.10
-            + category_score * 0.15
-            + remote_score * 0.05
+            skill_score * 0.50
+            + category_score * 0.20
+            + level_score * 0.15
             + resume_score * 0.10
             + base_score
         )
@@ -169,7 +136,6 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
             "APPLY_URL": row.get("APPLY_URL", ""),
             "MATCH_SCORE": round(total * 100, 1),
             "SKILL_FIT": round(skill_score * 100, 1),
-            "INTEREST_FIT": round(interest_score * 100, 1),
             "LEVEL_FIT": round(level_score * 100, 1),
             "CATEGORY_FIT": round(category_score * 100, 1),
             "RESUME_FIT": round(resume_score * 100, 1),
@@ -181,25 +147,25 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
 
 
 TIER_THRESHOLDS = {
-    "Strong Match": 70,
+    "Excellent Match": 70,
     "Good Match": 45,
     "Emerging Fit": 0,
 }
 
 
 def get_match_tier(score: float) -> str:
-    if score >= TIER_THRESHOLDS["Strong Match"]:
-        return "Strong Match"
+    if score >= TIER_THRESHOLDS["Excellent Match"]:
+        return "Excellent Match"
     if score >= TIER_THRESHOLDS["Good Match"]:
         return "Good Match"
     return "Emerging Fit"
 
 
 TIER_META = {
-    "Strong Match": {
+    "Excellent Match": {
         "icon": ":material/verified:",
         "color": "#11567F",
-        "description": "Strong alignment across skills, interests, and experience. You bring a lot of what this role is looking for.",
+        "description": "Strong alignment across skills, interests, and experience. You bring a lot of what this role is looking for, and we recommend formally applying.",
     },
     "Good Match": {
         "icon": ":material/thumb_up:",
@@ -209,7 +175,7 @@ TIER_META = {
     "Emerging Fit": {
         "icon": ":material/trending_up:",
         "color": "#71D4F5",
-        "description": "This role is a stretch opportunity — your unique background may bring fresh perspective, and targeted growth can close the gap.",
+        "description": "We recommend additional experience to strengthen the match.",
     },
 }
 
@@ -225,7 +191,7 @@ def get_recommendations(row: dict, quiz_answers: dict, resume_keywords: set) -> 
     missing_skills = req_skills - user_skills - transferred
     if missing_skills:
         top_missing = sorted(missing_skills)[:4]
-        recs.append(f"**Grow in these areas:** {', '.join(top_missing)}. Certifications, community projects, and self-directed learning all count — there's no single right path to building expertise.")
+        recs.append(f"**Grow in these areas:** {', '.join(top_missing)}. Certifications, community projects, and self-directed learning all count — there's no single path to building expertise.")
 
     if transferred & req_skills and is_non_traditional:
         matched_transferred = sorted(transferred & req_skills)[:3]
@@ -235,7 +201,7 @@ def get_recommendations(row: dict, quiz_answers: dict, resume_keywords: set) -> 
     req_tags = {t.strip().lower() for t in row.get("INTEREST_TAGS", "").split(",") if t.strip()}
     missing_interests = req_tags - user_interests
     if missing_interests:
-        recs.append(f"**Broaden your exposure:** {', '.join(sorted(missing_interests)[:3])}. Blogs, meetups, open-source contributions, or volunteering in these spaces all demonstrate genuine curiosity.")
+        recs.append(f"**Broaden your exposure:** {', '.join(sorted(missing_interests)[:3])}. Blogs, meetups, open-source contributions, or volunteering in these spaces, all demonstrate genuine curiosity.")
 
     level_map = {"entry": 0, "mid": 1, "senior": 2, "staff": 3}
     user_lvl = level_map.get(quiz_answers.get("level", "").lower(), 1)

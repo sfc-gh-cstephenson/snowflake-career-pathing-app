@@ -7,7 +7,7 @@ results_page = st.Page("pages/3_results.py", title="Your Matches", icon=":materi
 pg = st.navigation([quiz_page, resume_page, results_page])
 
 st.sidebar.image("https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Logo.svg", width=200)
-st.sidebar.title("Career Pathing")
+st.sidebar.title("Snowflake Career Match App")
 st.sidebar.caption("Find the role that fits you best")
 
 if "quiz_answers" not in st.session_state:

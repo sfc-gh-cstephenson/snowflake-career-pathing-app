@@ -1,11 +1,11 @@
 import streamlit as st
-from data.mock_reqs import get_skill_options, get_categories, get_locations, LEVELS
+from data.mock_reqs import get_categories, get_locations, LEVELS
 
-st.title(":material/quiz: Career Pathing Quiz")
-st.write("Answer a few questions so we can match you with the best open roles at Snowflake.")
-st.caption("There are no wrong answers. Whether you're just starting out, returning from a career break, or pivoting into something new \u2014 every path is valued here.")
+st.title(":material/quiz: Snowflake Career Match App")
+st.write("Answer a few quick questions, and we'll recommend the best roles for you at Snowflake.")
+st.caption("There's no \"perfect\" background here. Just like our name, all Snowflakes are unique—so whether you're early in your career, making a pivot, or established in your field, we want to get to know you.")
 
-st.subheader("1. What experience level best describes you?")
+st.subheader("1. What best describes your level of experience?")
 level = st.select_slider(
     "Experience level",
     options=LEVELS,
@@ -13,20 +13,7 @@ level = st.select_slider(
     label_visibility="collapsed",
 )
 
-st.subheader("2. Which areas interest you most?")
-interests = st.pills(
-    "Interest areas",
-    options=[
-        "infrastructure", "databases", "AI", "analytics", "security",
-        "frontend", "developer tools", "product strategy", "marketing",
-        "data pipelines", "cloud", "writing", "people", "finance",
-        "search", "streaming", "performance", "leadership",
-    ],
-    selection_mode="multi",
-    label_visibility="collapsed",
-)
-
-st.subheader("3. Which role categories appeal to you?")
+st.subheader("2. Which teams or departments sound most exciting to you?")
 categories = st.multiselect(
     "Role categories",
     options=get_categories(),
@@ -34,45 +21,42 @@ categories = st.multiselect(
     label_visibility="collapsed",
 )
 
-st.subheader("4. Select skills you have")
+st.subheader("3. What skills do you bring to the table?")
 skills = st.multiselect(
     "Your skills",
-    options=get_skill_options(),
+    options=[
+        "Python", "SQL", "Java", "C++", "JavaScript",
+        "Cloud Computing", "Machine Learning", "Data Engineering",
+        "Sales", "Account Management", "Product Management",
+        "Solution Architecture", "Cybersecurity", "Distributed Systems",
+        "APIs", "Kubernetes", "Data Analytics", "Marketing",
+        "Project Management", "Technical Support",
+    ],
     default=[],
     label_visibility="collapsed",
 )
 
-st.subheader("5. What is your preferred work style?")
-work_style = st.segmented_control(
-    "Work style",
-    options=["Remote", "On-site", "Flexible"],
-    default="Flexible",
-    label_visibility="collapsed",
-)
+st.subheader("4. Where would you like to work?")
+locs = get_locations()
+if locs:
+    preferred_locations = st.multiselect(
+        "Preferred office locations",
+        options=locs,
+        default=[],
+        placeholder="Any location — leave blank to see all",
+        label_visibility="collapsed",
+    )
+else:
+    preferred_locations = []
 
-preferred_locations = []
-if work_style in ("On-site", "Flexible"):
-    locs = get_locations()
-    if locs:
-        st.caption("📍 Where would you like to work?")
-        preferred_locations = st.multiselect(
-            "Preferred office locations",
-            options=locs,
-            default=[],
-            placeholder="Any location — leave blank to see all",
-            label_visibility="collapsed",
-        )
-
-st.subheader("6. Which best describes where you're coming from?")
-st.caption("This helps us match you more fairly — there are no wrong answers.")
+st.subheader("5. Which best describes your career right now?")
+st.caption("This helps us create more thoughtful matches — there are no wrong answers.")
 career_path = st.radio(
     "Career path",
     options=[
         "Established in my field",
         "Pivoting to something new",
-        "Returning from time away",
         "Early in my journey",
-        "Self-taught or non-traditional background",
     ],
     index=0,
     label_visibility="collapsed",
@@ -81,15 +65,13 @@ career_path = st.radio(
 st.divider()
 
 if st.button("Submit Quiz", type="primary", use_container_width=True):
-    if not interests and not skills and not categories:
-        st.warning("Please answer at least one question about your interests, categories, or skills.")
+    if not skills and not categories:
+        st.warning("Please answer at least one question about your categories or skills.")
     else:
         st.session_state.quiz_answers = {
             "level": level,
-            "interests": list(interests) if interests else [],
             "categories": categories,
             "skills": skills,
-            "work_style": work_style,
             "preferred_locations": preferred_locations,
             "career_path": career_path,
         }
