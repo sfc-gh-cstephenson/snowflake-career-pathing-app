@@ -197,11 +197,9 @@ def get_recommendations(row: dict, quiz_answers: dict, resume_keywords: set) -> 
         matched_transferred = sorted(transferred & req_skills)[:3]
         recs.append(f"**Your transferable skills are a strength:** {', '.join(matched_transferred)} — skills from your background map directly to what this role needs. Call them out explicitly in your application.")
 
-    user_interests = {t.strip().lower() for t in quiz_answers.get("interests", [])}
-    req_tags = {t.strip().lower() for t in row.get("INTEREST_TAGS", "").split(",") if t.strip()}
-    missing_interests = req_tags - user_interests
-    if missing_interests:
-        recs.append(f"**Broaden your exposure:** {', '.join(sorted(missing_interests)[:3])}. Blogs, meetups, open-source contributions, or volunteering in these spaces, all demonstrate genuine curiosity.")
+    remaining_skills = sorted(missing_skills)[4:]
+    if remaining_skills:
+        recs.append(f"**Broaden your exposure:** {', '.join(remaining_skills[:3])}. Blogs, meetups, open-source contributions, or volunteering in these spaces, all demonstrate genuine curiosity.")
 
     level_map = {"intern": 0, "entry": 1, "mid": 2, "senior": 3}
     user_lvl = level_map.get(quiz_answers.get("level", "").lower(), 1)
