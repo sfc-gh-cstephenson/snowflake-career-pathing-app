@@ -98,7 +98,7 @@ def compute_match_scores(quiz_answers: dict, resume_keywords: set, reqs_df: pd.D
             skill_score = (len(direct_overlap) + len(transferred_overlap) * 0.6) / max(len(req_skills), 1)
             skill_score = min(skill_score, 1.0)
 
-        level_map = {"intern": -1, "entry": 0, "mid": 1, "senior": 2, "staff": 3}
+        level_map = {"intern": 0, "entry": 1, "mid": 2, "senior": 3}
         level_score = 0
         if user_level:
             diff = abs(level_map.get(user_level.lower(), 1) - level_map.get(req_level, 1))
@@ -203,7 +203,7 @@ def get_recommendations(row: dict, quiz_answers: dict, resume_keywords: set) -> 
     if missing_interests:
         recs.append(f"**Broaden your exposure:** {', '.join(sorted(missing_interests)[:3])}. Blogs, meetups, open-source contributions, or volunteering in these spaces, all demonstrate genuine curiosity.")
 
-    level_map = {"entry": 0, "mid": 1, "senior": 2, "staff": 3}
+    level_map = {"intern": 0, "entry": 1, "mid": 2, "senior": 3}
     user_lvl = level_map.get(quiz_answers.get("level", "").lower(), 1)
     req_lvl = level_map.get(row.get("LEVEL", "").lower(), 1)
     if req_lvl > user_lvl:
